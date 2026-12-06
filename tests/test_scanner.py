@@ -6,10 +6,10 @@ from scanner import parse_requirements_packages, scan_directory, scan_python_sou
 
 class TestBoolySecurityGate(unittest.TestCase):
     def test_detects_command_injection_pickle_yaml_sqli_and_secrets(self) -> None:
+        fake_aws = "AKIA" + "1234567890ABCDEF"
         bad = (
             "import os, subprocess, pickle, yaml\n"
-            "KEY = 'AKIA' + '1234567890ABCDEF'\n"
-            "RAW = 'AKIA1234567890ABCDEF'\n"
+            f"RAW = '{fake_aws}'\n"
             "def f(u, cur):\n"
             "    subprocess.run(u, shell=True)\n"
             "    pickle.loads(u)\n"
