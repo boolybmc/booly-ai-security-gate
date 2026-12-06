@@ -1,0 +1,28 @@
+name: "Booly AI Security Gate (Python AST + OSV.dev CVE)"
+description: "Zero-dependency Python AST security taint scanner & live Google OSV.dev PyPI CVE gate in <1s."
+author: "Booly Open Labs"
+branding:
+  icon: "shield"
+  color: "green"
+inputs:
+  target-dir:
+    description: "Directory to scan for Python vulnerabilities"
+    required: false
+    default: "."
+  fail-on:
+    description: "Minimum severity to fail CI (NONE, LOW, MEDIUM, HIGH, CRITICAL)"
+    required: false
+    default: "CRITICAL"
+  check-osv:
+    description: "Query live Google OSV.dev for known PyPI CVEs in requirements*.txt"
+    required: false
+    default: "true"
+runs:
+  using: "composite"
+  steps:
+    - name: Run Booly AI Security Gate
+      shell: bash
+      run: |
+        OSV_FLAG=""
+        if [ "${{ inputs.check-osv }}" = "true" ]; then OSV_FLAG="--check-osv"; fi
+        python3 "${{ github.action_path }}/scanner.py"           --target "${{ inputs.target-dir }}"           --fail-on "${{ inputs.fail-on }}"           $OSV_FLAG
