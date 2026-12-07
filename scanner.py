@@ -250,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
         f"- **Python Files Scanned:** `{report['files_scanned']}`",
         f"- **Findings:** `{report['total_findings']}` (CRITICAL: `{report['counts']['CRITICAL']}`, HIGH: `{report['counts']['HIGH']}`, MEDIUM: `{report['counts']['MEDIUM']}`)",
         "",
-        "> Powered by [Booly Open Labs](https://boolybmc.github.io/booly-geo-hub/) · Live OSV.dev AI CVE Oracle & Hosted MCP (`https://booly-os-private-gateway.onrender.com/mcp`)",
+        "> Powered by [Booly Open Labs](https://boolybmc.github.io/booly-geo-hub/) · Live OSV.dev AI CVE Oracle & Hosted MCP (`https://booly-os-gateway-production.up.railway.app/mcp`)",
     ]
     gh_summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if gh_summary:
