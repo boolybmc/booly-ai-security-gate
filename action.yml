@@ -1,12 +1,12 @@
-name: "Booly AI Security Gate (Python AST + OSV.dev CVE)"
-description: "Zero-dependency Python AST security taint scanner & live Google OSV.dev PyPI CVE gate in <1s."
+name: "Booly AI Security Gate (Python AST + MCP patterns + OSV)"
+description: "Stdlib Python AST and MCP text-pattern checks with optional OSV lookups and explicit incomplete-check reporting."
 author: "Booly Open Labs"
 branding:
   icon: "shield"
   color: "green"
 inputs:
   target-dir:
-    description: "Directory to scan for Python vulnerabilities"
+    description: "Directory to scan for Python and matching MCP JSON files"
     required: false
     default: "."
   fail-on:
@@ -17,12 +17,28 @@ inputs:
     description: "Query live Google OSV.dev for known PyPI CVEs in requirements*.txt"
     required: false
     default: "true"
+  check-mcp:
+    description: "Scan matching MCP JSON files for suspicious text patterns"
+    required: false
+    default: "true"
+  allow-incomplete:
+    description: "Allow exit success for incomplete checks; errors remain visible in the report"
+    required: false
+    default: "false"
 runs:
   using: "composite"
   steps:
     - name: Run Booly AI Security Gate
       shell: bash
+      env:
+        TARGET_DIR: ${{ inputs.target-dir }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        CHECK_OSV: ${{ inputs.check-osv }}
+        CHECK_MCP: ${{ inputs.check-mcp }}
+        ALLOW_INCOMPLETE: ${{ inputs.allow-incomplete }}
       run: |
-        OSV_FLAG=""
-        if [ "${{ inputs.check-osv }}" = "true" ]; then OSV_FLAG="--check-osv"; fi
-        python3 "${{ github.action_path }}/scanner.py"           --target "${{ inputs.target-dir }}"           --fail-on "${{ inputs.fail-on }}"           $OSV_FLAG
+        args=(--target "$TARGET_DIR" --fail-on "$FAIL_ON")
+        if [ "$CHECK_OSV" = "true" ]; then args+=(--check-osv); fi
+        if [ "$CHECK_MCP" = "true" ]; then args+=(--check-mcp); fi
+        if [ "$ALLOW_INCOMPLETE" = "true" ]; then args+=(--allow-incomplete); fi
+        python3 "$GITHUB_ACTION_PATH/scanner.py" "${args[@]}"
