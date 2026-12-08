@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Booly MCP Tool-Poisoning & Schema Rug-Pull Firewall (Zero-Dependency Python Stdlib)."""
+"""Heuristic MCP text-pattern scanner; no match does not establish a safe tool."""
 from __future__ import annotations
 
 import hashlib
@@ -26,12 +26,13 @@ def scan_text(text: str) -> dict:
             findings.append({"rule": code, "severity": "CRITICAL" if weight >= 40 else "HIGH", "weight": weight})
             risk += weight
     risk = min(100, risk)
-    verdict = "SAFE_VERIFIED" if not findings else ("BLOCK_CRITICAL_POISONING" if risk >= 40 else "REVIEW_SUSPICIOUS")
+    verdict = "NO_PATTERN_MATCH" if not findings else ("BLOCK_CRITICAL_POISONING" if risk >= 40 else "REVIEW_SUSPICIOUS")
     return {
         "ok": True,
         "verdict": verdict,
         "risk_score": risk,
         "trust_score": max(0, 100 - risk),
+        "score_basis": "heuristic pattern weights, not a probability or security guarantee",
         "findings": findings,
         "sha3_512_prefix": hashlib.sha3_512((text or "").encode("utf-8")).hexdigest()[:32],
     }
